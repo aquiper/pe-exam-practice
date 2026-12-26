@@ -124,6 +124,7 @@ const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-
  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',pencil:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',cards:'<rect x="7" y="3" width="13" height="17" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
 const ico=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||""}</svg>`;
 function ring(p,big,small,col){p=Math.max(0,Math.min(1,p||0));const r=34,C=2*Math.PI*r;return `<div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" class="ring-bg"/><circle cx="42" cy="42" r="${r}" class="ring-fg" style="stroke:${col||"var(--accent)"};stroke-dasharray:${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/></svg><div class="ring-t"><b>${big}</b><span>${small||""}</span></div></div>`}
@@ -134,10 +135,10 @@ function themeBtn(){const d=document.documentElement.dataset.theme==="dark";retu
 function bindTheme(){const b=$("#themeT");if(b)b.onclick=()=>{const d=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=d;try{localStorage.setItem("peexam_theme",d)}catch(e){}b.innerHTML=ico(d==="dark"?"sun":"moon")}}
 try{const t=localStorage.getItem("peexam_theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
 function figSVG(d,ctx){if(!d||!window.DG||!DG[d.fn])return "";let s="";try{s=DG[d.fn](d.args||{})}catch(e){return ""}return ctx&&window.QFIG&&!/columnChart|gdtTable|ortho|galvanic|strainGage/.test(d.fn)?QFIG.scrub(s,ctx):s}
-function shell(body){const nav=[["home","Dashboard","home"],["guides","Study guides","book"],["study","Study by section","target"],["exam","Exam mode","clock"],["errors","Error log","list"],["tm","Testmasters book","flag"],["about","About","info"]];
+function shell(body){const nav=[["home","Dashboard","home"],["coach","Coach","compass"],["cards","Flashcards","cards"],["guides","Study guides","book"],["study","Study by section","target"],["exam","Exam mode","clock"],["errors","Error log","list"],["tm","Testmasters book","flag"],["about","About","info"]];
  return `<div class="top"><div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--accent)"/><path d="M9 21l4-10 3 7 2-4 5 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PE Mechanical <small>Machine Design &amp; Materials</small></span></div>${themeBtn()}<nav>
- ${nav.map(([k,l,i])=>`<a data-r="${k}" class="${route===k?"on":""}">${ico(i)}<span>${l}</span></a>`).join("")}</nav></div><div class="wrap">${body}</div>`}
-function go(r){route=r;stopTimer();$("#calc").classList.add("hidden");({home:home,guides:guidesPage,exam:examSetup,study:studySetup,errors:errorsPage,tm:tmPage,about:about})[r]();window.scrollTo(0,0)}
+ ${nav.map(([k,l,i])=>`<a data-r="${k}" class="${route===k?"on":""}">${ico(i)}<span>${l}</span></a>`).join("")}</nav></div><div class="wrap">${body}</div>${window.__V7?window.__V7.mobileNav():""}`}
+function go(r){route=r;stopTimer();$("#calc").classList.add("hidden");({home:home,coach:()=>window.__V7?window.__V7.coachPage():home(),cards:()=>window.__V7?window.__V7.cardsPage():home(),guides:guidesPage,exam:examSetup,study:studySetup,errors:errorsPage,tm:tmPage,about:about})[r]();window.scrollTo(0,0)}
 function bindNav(){app.querySelectorAll("[data-r]").forEach(a=>a.onclick=()=>go(a.dataset.r));bindTheme()}
 function barCls(p){return p<0.55?"lo":p<0.7?"mid":""}
 // ---------------- dashboard ----------------
@@ -151,7 +152,7 @@ function home(){const R=readiness(),A=areaStats(q=>q.src==="orig"),due=srsDue().
  const next=GUIDES.find(g=>g.weak&&!(S.guides[g.code]&&S.guides[g.code].read))||GUIDES.find(g=>!(S.guides[g.code]&&S.guides[g.code].read));
  const tmTile=TM.length?`<div class="card"><h2>${ico("flag")} Testmasters book</h2><div class="big">${TM.length}</div><div class="muted">problems loaded from your scans</div><button class="btn" data-r="tm">Open</button></div>`
   :`<div class="card tile-tm"><h2>${ico("flag")} Testmasters book (coming)</h2><p class="muted">A placeholder for your own book problems. Add entries to <code>data/testmasters.js</code> on your own copy and this tile becomes a study list by chapter.</p><button class="btn sec" data-r="tm">How to add it</button></div>`;
- app.innerHTML=shell(`<div class="hero"><div class="hero-txt"><h1>${new Date().getHours()<12?"Good morning":new Date().getHours()<18?"Good afternoon":"Good evening"} 👋</h1><p>${cheer(read,GUIDES.length,seen,acc)}</p>
+ app.innerHTML=shell(`${window.__V7?window.__V7.dashStrip():""}<div class="hero"><div class="hero-txt"><h1>${new Date().getHours()<12?"Good morning":new Date().getHours()<18?"Good afternoon":"Good evening"} 👋</h1><p>${cheer(read,GUIDES.length,seen,acc)}</p>
   ${next?`<button class="btn" data-guide="${next.code}">${ico("book")} Continue: ${next.code} ${esc(next.title)}</button>`:""}<button class="btn sec" data-r="exam">${ico("clock")} Timed exam</button></div>
   <div class="rings">${ring(read/GUIDES.length,`${read}/${GUIDES.length}`,"guides read")}${ring(seen/ALL.length,`${seen}`,`of ${ALL.length} Qs seen`,"var(--accent2)")}${ring(acc||0,acc!=null?pct(acc):"—","accuracy","var(--good)")}</div></div>
   <div class="grid">
@@ -332,12 +333,14 @@ function about(){const types={};BANK.forEach(q=>types[q.type]=(types[q.type]||0)
  <button class="btn sec" id="exp">Export progress</button><label class="btn sec">Import progress<input type="file" id="imp" accept=".json" hidden></label><button class="btn warn" id="rst">Reset all progress</button>
  <p class="muted">The interface is modeled on the publicly described NCEES/Pearson VUE CBT layout (toolbar, flag, review screen, handbook split screen, on-screen calculator). It is not affiliated with NCEES or Pearson VUE. The questions and formula summaries are original. No NCEES, Testmasters, PPI, or other publisher questions are included.</p></div>`);
  bindNav();$("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="pe-exam-sim-progress.json";a.click()};
- $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{S=JSON.parse(t);save();go("home")})};
- $("#rst").onclick=()=>{if(confirm("Erase all progress?")){S={hist:[],qs:{},err:[],srs:{},study:[]};save();go("home")}}}
+ $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{S=JSON.parse(t);S.guides=S.guides||{};if(window.__V7)window.__V7.norm();save();go("home")}).catch(()=>alert("That file could not be read as a progress backup."))};
+ $("#rst").onclick=()=>{if(confirm("Erase all progress?")){S={hist:[],qs:{},err:[],srs:{},study:[],guides:{}};if(window.__V7)window.__V7.norm();save();go("home")}}}
 // ---------------- hotkeys ----------------
 document.addEventListener("keydown",e=>{if(!e.altKey||!E||!document.querySelector(".cbt")||E.view==="break")return;const k=e.key.toLowerCase();const click=id=>{const b=$(id);if(b&&!b.disabled){e.preventDefault();b.click()}};
  if(k==="n")click("#next");if(k==="p")click("#prev");if(k==="f")click("#flag");if(k==="r")click("#rev");if(k==="c")click("#tbCalc");if(k==="h")click("#tbHB")});
 window.addEventListener("beforeunload",e=>{if(E&&timer){e.preventDefault();e.returnValue=""}});
+window.__APP={get S(){return S},save,shell,esc,ico,ring,SPEC,SUBNAMES,GUIDES,ALL,shuffle,bindNav,go,get route(){return route},get app(){return app}};
+if(window.__V7)window.__V7.norm();
 calcInit();go("home");
-window.__T={openGuide,sectionQuiz,GUIDES,get E(){return E},get S(){return S},grade,answered,ALL,BANK,TM,subOf,endSection,finishExam,go,startExam,renderReview};
+window.__T={V7:window.__V7,openGuide,sectionQuiz,GUIDES,get E(){return E},get S(){return S},grade,answered,ALL,BANK,TM,subOf,endSection,finishExam,go,startExam,renderReview};
 })();
