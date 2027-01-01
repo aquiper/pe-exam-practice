@@ -52,7 +52,7 @@ function pick(pool,n,used,weighted){const out=[];pool=pool.filter(q=>!used.has(q
  while(out.length<n&&pool.length){let i=0;if(weighted){let t=pool.reduce((s,q)=>s+weight(q),0),r=Math.random()*t;for(;i<pool.length-1;i++){r-=weight(pool[i]);if(r<=0)break}}else i=Math.random()*pool.length|0;
   out.push(pool[i]);used.add(pool[i].id);pool.splice(i,1)}return out}
 function buildSet(total,weighted){const used=new Set(),alloc={};let sum=0;for(const k in MOCK){alloc[k]=Math.round(total*MOCK[k]/80);sum+=alloc[k]}alloc[5]+=total-sum;
- const qs=[];for(const k in alloc)qs.push(...pick(BANK.filter(q=>q.spec==k),alloc[k],used,weighted));if(qs.length<total)qs.push(...pick(BANK,total-qs.length,used,weighted));return shuffle(qs)}
+ const qs=[];for(const k in alloc)qs.push(...pick(BANK.filter(q=>q.spec==k&&!q.v8new),alloc[k],used,weighted));if(qs.length<total)qs.push(...pick(BANK.filter(q=>!q.v8new),total-qs.length,used,weighted));return shuffle(qs)}
 // ---------------- figures / question renderer ----------------
 function renderQ(q,r,show){let h=`<div class="stem">${esc(q.stem)}</div>`;const L="ABCDEFG";
  {const fg=window.QFIG?QFIG.figFor(q):"";if(fg)h+=`<div class="qfig">${fg}<div class="qfig-cap">Figure (not to scale). Use the values given in the question.</div></div>`;}
@@ -138,7 +138,10 @@ function figSVG(d,ctx){if(!d||!window.DG||!DG[d.fn])return "";let s="";try{s=DG[
 function shell(body){const nav=[["home","Dashboard","home"],["coach","Coach","compass"],["cards","Flashcards","cards"],["guides","Study guides","book"],["study","Study by section","target"],["exam","Exam mode","clock"],["errors","Error log","list"],["tm","Testmasters book","flag"],["about","About","info"]];
  return `<div class="top"><div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--accent)"/><path d="M9 21l4-10 3 7 2-4 5 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PE Mechanical <small>Machine Design &amp; Materials</small></span></div>${themeBtn()}<nav>
  ${nav.map(([k,l,i])=>`<a data-r="${k}" class="${route===k?"on":""}">${ico(i)}<span>${l}</span></a>`).join("")}</nav></div><div class="wrap">${body}</div>${window.__V7?window.__V7.mobileNav():""}`}
-function go(r){route=r;stopTimer();$("#calc").classList.add("hidden");({home:home,coach:()=>window.__V7?window.__V7.coachPage():home(),cards:()=>window.__V7?window.__V7.cardsPage():home(),guides:guidesPage,exam:examSetup,study:studySetup,errors:errorsPage,tm:tmPage,about:about})[r]();window.scrollTo(0,0)}
+function go(r){if((route==="quick"||route==="quickf")&&window.__QP)window.__QP.leave();route=r;
+ if(r==="quick"||r==="quickf"){const hh=r==="quick"?"#quick-points":"#quick-formulas";if(location.hash!==hh)try{history.replaceState(null,"",hh)}catch(e){}}
+ else if(location.hash==="#quick-points"||location.hash==="#quick-formulas")try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+ stopTimer();$("#calc").classList.add("hidden");({home:home,quick:()=>window.__QP?window.__QP.home():home(),quickf:()=>window.__QP?window.__QP.sheet():home(),coach:()=>window.__V7?window.__V7.coachPage():home(),cards:()=>window.__V7?window.__V7.cardsPage():home(),guides:guidesPage,exam:examSetup,study:studySetup,errors:errorsPage,tm:tmPage,about:about})[r]();window.scrollTo(0,0)}
 function bindNav(){app.querySelectorAll("[data-r]").forEach(a=>a.onclick=()=>go(a.dataset.r));bindTheme()}
 function barCls(p){return p<0.55?"lo":p<0.7?"mid":""}
 // ---------------- dashboard ----------------
@@ -152,7 +155,7 @@ function home(){const R=readiness(),A=areaStats(q=>q.src==="orig"),due=srsDue().
  const next=GUIDES.find(g=>g.weak&&!(S.guides[g.code]&&S.guides[g.code].read))||GUIDES.find(g=>!(S.guides[g.code]&&S.guides[g.code].read));
  const tmTile=TM.length?`<div class="card"><h2>${ico("flag")} Testmasters book</h2><div class="big">${TM.length}</div><div class="muted">problems loaded from your scans</div><button class="btn" data-r="tm">Open</button></div>`
   :`<div class="card tile-tm"><h2>${ico("flag")} Testmasters book (coming)</h2><p class="muted">A placeholder for your own book problems. Add entries to <code>data/testmasters.js</code> on your own copy and this tile becomes a study list by chapter.</p><button class="btn sec" data-r="tm">How to add it</button></div>`;
- app.innerHTML=shell(`${window.__V7?window.__V7.dashStrip():""}<div class="hero"><div class="hero-txt"><h1>${new Date().getHours()<12?"Good morning":new Date().getHours()<18?"Good afternoon":"Good evening"} 👋</h1><p>${cheer(read,GUIDES.length,seen,acc)}</p>
+ app.innerHTML=shell(`${window.__QP?window.__QP.dash():""}${window.__V7?window.__V7.dashStrip():""}<div class="hero"><div class="hero-txt"><h1>${new Date().getHours()<12?"Good morning":new Date().getHours()<18?"Good afternoon":"Good evening"} 👋</h1><p>${cheer(read,GUIDES.length,seen,acc)}</p>
   ${next?`<button class="btn" data-guide="${next.code}">${ico("book")} Continue: ${next.code} ${esc(next.title)}</button>`:""}<button class="btn sec" data-r="exam">${ico("clock")} Timed exam</button></div>
   <div class="rings">${ring(read/GUIDES.length,`${read}/${GUIDES.length}`,"guides read")}${ring(seen/ALL.length,`${seen}`,`of ${ALL.length} Qs seen`,"var(--accent2)")}${ring(acc||0,acc!=null?pct(acc):"—","accuracy","var(--good)")}</div></div>
   <div class="grid">
@@ -339,7 +342,7 @@ function about(){const types={};BANK.forEach(q=>types[q.type]=(types[q.type]||0)
 document.addEventListener("keydown",e=>{if(!e.altKey||!E||!document.querySelector(".cbt")||E.view==="break")return;const k=e.key.toLowerCase();const click=id=>{const b=$(id);if(b&&!b.disabled){e.preventDefault();b.click()}};
  if(k==="n")click("#next");if(k==="p")click("#prev");if(k==="f")click("#flag");if(k==="r")click("#rev");if(k==="c")click("#tbCalc");if(k==="h")click("#tbHB")});
 window.addEventListener("beforeunload",e=>{if(E&&timer){e.preventDefault();e.returnValue=""}});
-window.__APP={get S(){return S},save,shell,esc,ico,ring,SPEC,SUBNAMES,GUIDES,ALL,shuffle,bindNav,go,get route(){return route},get app(){return app}};
+window.__APP={get S(){return S},save,shell,esc,ico,ring,SPEC,SUBNAMES,GUIDES,ALL,shuffle,bindNav,go,initResp,answered,grade,renderQ,bindQ,correctText,record,toggleCalc,get route(){return route},get app(){return app}};
 if(window.__V7)window.__V7.norm();
 calcInit();go("home");
 window.__T={V7:window.__V7,openGuide,sectionQuiz,GUIDES,get E(){return E},get S(){return S},grade,answered,ALL,BANK,TM,subOf,endSection,finishExam,go,startExam,renderReview};
